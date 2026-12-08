@@ -80,3 +80,4 @@ scripts/shots/
 .open-next
 .wrangler
 .dev.vars*
+scripts/zip_extract/

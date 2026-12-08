@@ -226,8 +226,9 @@ async function main() {
   // ABN already publishes — $50 for a one-bedroom, $70 for the penthouse. The
   // studio rate is an estimate and should be confirmed before go-live.
   //
-  // Photography: these are the existing building shots. Replace the `images`
-  // array per room as the individual room photographs come in.
+  // Photography: rooms 2, 3, 5 and 6 are the same one-bedroom layout, so they
+  // share one photographic set (bedroom first — it is the cover). The studio
+  // and the other placeholders still carry building shots until theirs come in.
   const ROOM_PHOTOS = [
     '/images/abn-real/abn-ig-8-hd.jpg',
     '/images/abn-real/abn-ig-1-hd.jpg',
@@ -235,7 +236,17 @@ async function main() {
     '/images/abn-real/abn-ig-6-hd.jpg',
   ]
 
-  const oneBedroom = (n: number, photo: string) => ({
+  const ONE_BED_PHOTOS = [
+    '/images/room-2/room-2-bedroom.jpg',
+    '/images/room-2/room-2-bedroom-2.jpg',
+    '/images/room-2/room-2-living-room.jpg',
+    '/images/room-2/room-2-kitchen-dining.jpg',
+    '/images/room-2/room-2-kitchen.jpg',
+    '/images/room-2/room-2-dining.jpg',
+    '/images/room-2/room-2-bathroom.jpg',
+  ]
+
+  const oneBedroom = (n: number, photos: string[]) => ({
     propertyId: tantraHill.id,
     code: String(n),
     name: `Room ${n}`,
@@ -260,13 +271,13 @@ async function main() {
       'Secure parking',
       'Rooftop access',
     ],
-    images: [photo],
+    images: photos,
     published: true,
   })
 
   const units = [
-    oneBedroom(2, ROOM_PHOTOS[0]),
-    oneBedroom(3, ROOM_PHOTOS[1]),
+    oneBedroom(2, ONE_BED_PHOTOS),
+    oneBedroom(3, ONE_BED_PHOTOS),
     {
       propertyId: tantraHill.id,
       code: '4',
@@ -294,8 +305,8 @@ async function main() {
       images: [ROOM_PHOTOS[2]],
       published: true,
     },
-    oneBedroom(5, ROOM_PHOTOS[3]),
-    oneBedroom(6, ROOM_PHOTOS[0]),
+    oneBedroom(5, ONE_BED_PHOTOS),
+    oneBedroom(6, ONE_BED_PHOTOS),
     {
       propertyId: tantraHill.id,
       code: '7',

@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { CalendarDays, MapPin, Search, ShieldCheck, Sparkles, Wallet } from "lucide-react";
@@ -30,6 +30,22 @@ function addDays(date: Date, days: number) {
   return d;
 }
 
+/**
+ * The landing slideshow: the front of the building first, then the spaces
+ * a guest actually books. Crossfades every six seconds; the Ken Burns
+ * drift lives on the frame so the whole stack moves as one photograph.
+ */
+const SLIDES = [
+  {
+    src: "/images/slideshow/slide-1.jpg",
+    alt: "ABN Apartments at 8 Asiko Street, Tantra Hill, Accra",
+  },
+  ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({
+    src: `/images/slideshow/slide-${n}.jpg`,
+    alt: "Inside ABN Apartments, Tantra Hill, Accra",
+  })),
+];
+
 export function BookingHero() {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
@@ -41,6 +57,13 @@ export function BookingHero() {
 
   const bgScale = useTransform(scrollYProgress, [0, 1], [1, 1.12]);
   const bgOpacity = useTransform(scrollYProgress, [0, 0.85], [1, 0.25]);
+
+  // Rotate the slideshow; six seconds per photograph.
+  const [slide, setSlide] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setSlide((s) => (s + 1) % SLIDES.length), 6000);
+    return () => clearInterval(id);
+  }, []);
 
   const now = new Date();
   const [checkIn, setCheckIn] = useState(iso(now));
@@ -81,18 +104,28 @@ export function BookingHero() {
       // lets a phone keep min-h and grow, which is what it needed all along.
       className="relative flex min-h-[100svh] w-full flex-col overflow-hidden bg-[#0c1a16] [@media(min-height:760px)_and_(min-width:768px)]:h-[100svh]"
     >
-      {/* The building itself, 8 Asiko Street, with a slow Ken Burns drift */}
+      {/* The building and its rooms, crossfading, with a slow Ken Burns drift */}
       <motion.div style={{ scale: bgScale, opacity: bgOpacity }} className="absolute inset-0">
-        <Image
-          src="/images/building/abn-apartments-tantra-hill.jpg"
-          alt="ABN Apartments at 8 Asiko Street, Tantra Hill, Accra"
-          fill
-          priority
-          sizes="100vw"
-          // Keeps the terraces and upper floors in frame when a wide screen
-          // crops the nearly square photo to a band.
-          className="object-cover object-[50%_32%]"
-        />
+        {SLIDES.map((s, i) => (
+          <motion.div
+            key={s.src}
+            initial={false}
+            animate={{ opacity: i === slide ? 1 : 0 }}
+            transition={{ duration: 1.4, ease: "easeInOut" }}
+            className="absolute inset-0"
+          >
+            <Image
+              src={s.src}
+              alt={s.alt}
+              fill
+              priority={i === 0}
+              sizes="100vw"
+              // Keeps the terraces and upper floors in frame when a wide screen
+              // crops a tall photo to a band.
+              className="object-cover object-[50%_32%]"
+            />
+          </motion.div>
+        ))}
         {/* Lighter than the tint the old film needed: the building is the point,
             so it has to read. Dark enough still for white type to hold. */}
         <div className="absolute inset-0 bg-gradient-to-b from-[#0c1a16]/70 via-[#0c1a16]/35 to-[#0c1a16]/90" />
