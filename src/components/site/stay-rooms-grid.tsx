@@ -76,6 +76,7 @@ export function StayRoomsGrid({ cards }: { cards: StayCard[] }) {
                         src={card.images[0]}
                         alt={card.name}
                         fill
+                        quality={90}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
                       />
@@ -85,6 +86,7 @@ export function StayRoomsGrid({ cards }: { cards: StayCard[] }) {
                         src={card.images[1]}
                         alt={`${card.name}, another view`}
                         fill
+                        quality={90}
                         sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
                       />

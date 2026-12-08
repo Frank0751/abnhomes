@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
   serverExternalPackages: ["@prisma/client", ".prisma/client"],
   images: {
     formats: ["image/avif", "image/webp"],
+    // Photography renders full-width in places; 90 keeps the resampled
+    // sources crisp where the default 75 visibly softens large photos.
+    qualities: [75, 90],
     remotePatterns: [
       {
         protocol: "https",

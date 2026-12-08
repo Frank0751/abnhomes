@@ -31,7 +31,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
           }}
           aria-label={`Open photo 1 of ${images.length}`}
         >
-          <Image src={hero} alt={name} fill sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" priority />
+          <Image src={hero} alt={name} fill quality={90} sizes="(max-width: 640px) 100vw, 50vw" className="object-cover" priority />
         </button>
         {rest.map((src, i) => (
           <button
@@ -64,7 +64,7 @@ export function Gallery({ images, name }: { images: string[]; name: string }) {
             </button>
           </div>
           <div className="relative flex-1">
-            <Image src={images[index]} alt={`${name} photo ${index + 1}`} fill sizes="100vw" className="object-contain" />
+            <Image src={images[index]} alt={`${name} photo ${index + 1}`} fill quality={90} sizes="100vw" className="object-contain" />
             {images.length > 1 && (
               <>
                 <button

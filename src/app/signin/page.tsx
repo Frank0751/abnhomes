@@ -20,6 +20,7 @@ export default function SignInPage() {
           alt="ABN Apartments at 8 Asiko Street, Tantra Hill, Accra"
           fill
           priority
+          quality={90}
           sizes="55vw"
           className="object-cover"
         />
