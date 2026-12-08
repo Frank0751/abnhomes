@@ -420,10 +420,11 @@ export default async function BookPage({
                     <div className="mt-4 flex items-end justify-between gap-3 border-t border-black/8 pt-3.5">
                       <div>
                         <p className="font-serif text-xl tracking-tight tabular-nums">
-                          {formatMinor(quote.totalMinor, quote.currency)}
+                          {formatMinor(quote.averageNightlyMinor, quote.currency)}
+                          <span className="ml-1 font-sans text-sm font-normal text-muted-foreground">/ night</span>
                         </p>
                         <p className="text-[11px] text-muted-foreground">
-                          total · {nights} night{nights === 1 ? '' : 's'} · all fees in
+                          {formatMinor(quote.totalMinor, quote.currency)} total · {nights} night{nights === 1 ? '' : 's'} · all fees in
                         </p>
                       </div>
                       <Link

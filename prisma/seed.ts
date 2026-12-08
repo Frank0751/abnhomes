@@ -13,6 +13,7 @@
 
 import { PrismaClient, type Currency, type Unit, type User } from '@prisma/client'
 import bcrypt from 'bcryptjs'
+import { ONE_BED_PHOTOS } from '../src/lib/marketplace/photo-sets'
 
 const db = new PrismaClient()
 
@@ -236,16 +237,8 @@ async function main() {
     '/images/abn-real/abn-ig-6-hd.jpg',
   ]
 
-  const ONE_BED_PHOTOS = [
-    '/images/room-2/room-2-bedroom.jpg',
-    '/images/room-2/room-2-bedroom-2.jpg',
-    '/images/room-2/room-2-living-room.jpg',
-    '/images/room-2/room-2-kitchen-dining.jpg',
-    '/images/room-2/room-2-kitchen.jpg',
-    '/images/room-2/room-2-dining.jpg',
-    '/images/room-2/room-2-bathroom.jpg',
-  ]
-
+  // One source of truth with the read layer (src/lib/marketplace/photo-sets.ts):
+  // the rows and the resolver can never disagree about what a room shows.
   const oneBedroom = (n: number, photos: string[]) => ({
     propertyId: tantraHill.id,
     code: String(n),

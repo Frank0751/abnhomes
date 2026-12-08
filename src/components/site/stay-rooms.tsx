@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { unitSlug } from "@/lib/marketplace/units";
+import { photosForUnit } from "@/lib/marketplace/photo-sets";
 import { StayRoomsGrid, type StayCard } from "./stay-rooms-grid";
 
 /**
@@ -82,9 +83,9 @@ export async function StayRooms() {
       sleeps: lead.maxGuests,
       nightlyMinor: lead.baseNightlyMinor ?? 0,
       currency: lead.currency,
-      // One of a kind: its own first two photos. Several rooms: one cover
-      // from each, so the card shows more than one of the apartments.
-      images: (single ? lead.images : [...new Set(byPhotos.map((r) => r.images[0]).filter(Boolean))]).slice(0, 2),
+      // Photography resolves through the repo's photo sets, so a card never
+      // depends on how stale its database row is. One card, two angles.
+      images: photosForUnit(lead.code, lead.images).slice(0, 2),
       // One of a kind: straight to its page. Several: to the search, which
       // shows whichever of them are free for the dates.
       href: single
