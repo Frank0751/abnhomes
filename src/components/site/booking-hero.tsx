@@ -31,22 +31,12 @@ function addDays(date: Date, days: number) {
 }
 
 /**
- * The landing slideshow: the front of the building first, then the spaces
- * a guest actually books. Crossfades every six seconds; the Ken Burns
- * drift lives on the frame so the whole stack moves as one photograph.
+ * The landing slideshow: crossfades every six seconds, with a Ken Burns drift
+ * on the frame so the whole stack moves as one photograph. The photographs
+ * come from the admin (Content > Landing slideshow), with the ones that
+ * shipped with the site as the default.
  */
-const SLIDES = [
-  {
-    src: "/images/slideshow/slide-1.jpg",
-    alt: "ABN Apartments at 8 Asiko Street, Tantra Hill, Accra",
-  },
-  ...[2, 3, 4, 5, 6, 7, 8].map((n) => ({
-    src: `/images/slideshow/slide-${n}.jpg`,
-    alt: "Inside ABN Apartments, Tantra Hill, Accra",
-  })),
-];
-
-export function BookingHero() {
+export function BookingHero({ slides: SLIDES }: { slides: { url: string; alt: string }[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const { t } = useI18n();
@@ -108,15 +98,15 @@ export function BookingHero() {
       <motion.div style={{ scale: bgScale, opacity: bgOpacity }} className="absolute inset-0">
         {SLIDES.map((s, i) => (
           <motion.div
-            key={s.src}
+            key={s.url}
             initial={false}
             animate={{ opacity: i === slide ? 1 : 0 }}
             transition={{ duration: 1.4, ease: "easeInOut" }}
             className="absolute inset-0"
           >
             <Image
-              src={s.src}
-              alt={s.alt}
+              src={s.url}
+              alt={s.alt || "ABN Apartments, Tantra Hill, Accra"}
               fill
               priority={i === 0}
               quality={90}

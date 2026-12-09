@@ -44,7 +44,14 @@ const I18nContext = createContext<I18nContextValue>({
   t: (k) => k,
 });
 
-export function I18nProvider({ children }: { children: ReactNode }) {
+export function I18nProvider({
+  children,
+  overrides = {},
+}: {
+  children: ReactNode;
+  /** Wording the admin has changed, keyed `<language>:<dictionary key>`. */
+  overrides?: Record<string, string>;
+}) {
   const [lang, setLangState] = useState<Language>("en");
 
   useEffect(() => {
@@ -65,7 +72,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   const setLang = (l: Language) => setLangState(l);
 
-  const t = (key: string) => dictionaries[lang]?.[key] ?? dictionaries.en[key] ?? key;
+  // The admin's wording wins; then the language's own text; then, for a key
+  // never translated, English (also with the admin's wording).
+  const t = (key: string) =>
+    overrides[`${lang}:${key}`] ??
+    dictionaries[lang]?.[key] ??
+    overrides[`en:${key}`] ??
+    dictionaries.en[key] ??
+    key;
 
   return (
     <I18nContext.Provider value={{ lang, dir: lang === "ar" ? "rtl" : "ltr", setLang, t }}>

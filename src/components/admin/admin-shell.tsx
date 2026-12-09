@@ -34,6 +34,7 @@ import {
   Wrench,
   X,
   ExternalLink,
+  PenSquare,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { ROLE_LABELS, type Permission } from '@/lib/rbac'
@@ -102,6 +103,7 @@ const NAV: Array<{ group: string; items: NavItem[] }> = [
       { href: '/admin/maintenance', label: 'Maintenance', icon: Wrench, permission: 'maintenance:read' },
       { href: '/admin/assets', label: 'Assets & servicing', icon: Package, permission: 'maintenance:manage' },
       { href: '/admin/portfolio', label: 'Portfolio', icon: Building2, permission: 'units:read' },
+      { href: '/admin/content', label: 'Website content', icon: PenSquare, permission: 'settings:write' },
       { href: '/admin/settings', label: 'Settings', icon: Settings, permission: 'settings:write' },
     ],
   },

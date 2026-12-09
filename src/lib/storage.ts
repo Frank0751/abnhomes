@@ -170,3 +170,50 @@ export async function readPhotoUpload(
   if (!type) throw new Error('That file is not a JPEG, PNG or WebP photo.')
   return { bytes, type, ext: IMAGE_EXT[type] }
 }
+
+// ------------------------------------------------------------ media library
+
+export type MediaFile = {
+  /** Public address, ready to use anywhere on the site. */
+  url: string
+  name: string
+  sizeBytes: number
+  addedAt: string | null
+}
+
+/**
+ * Everything in the media library, newest first. The library is simply the
+ * `media/` folder of the photo bucket: nothing else needs to be kept in step
+ * with it, so a file can never be listed that is not there, or the reverse.
+ */
+export async function listMedia(limit = 200): Promise<MediaFile[]> {
+  const prefix = publicPrefix()
+  if (!prefix) return []
+  try {
+    const { url, key } = config()
+    const response = await fetch(`${url}/storage/v1/object/list/${BUCKET}`, {
+      method: 'POST',
+      headers: headers(key, { 'Content-Type': 'application/json' }),
+      body: JSON.stringify({ prefix: 'media', limit, offset: 0, sortBy: { column: 'created_at', order: 'desc' } }),
+      cache: 'no-store',
+    })
+    // A bucket that does not exist yet simply has nothing in it.
+    if (!response.ok) return []
+    const rows = (await response.json()) as Array<{
+      name: string
+      created_at?: string | null
+      metadata?: { size?: number } | null
+    }>
+    return rows
+      .filter((r) => r.name && !r.name.endsWith('/') && r.metadata)
+      .map((r) => ({
+        url: `${prefix}media/${r.name}`,
+        name: r.name,
+        sizeBytes: r.metadata?.size ?? 0,
+        addedAt: r.created_at ?? null,
+      }))
+  } catch (error) {
+    console.error('[storage] could not list media', error)
+    return []
+  }
+}
