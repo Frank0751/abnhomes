@@ -9,10 +9,12 @@ import { Navigation } from '@/components/site/navigation'
 import { Footer } from '@/components/site/footer'
 import { FloatingActions } from '@/components/site/floating-actions'
 import { ScrollProgress } from '@/components/site/scroll-progress'
+import { getSiteContent } from '@/lib/site-content'
 
-export default function SiteLayout({ children }: { children: React.ReactNode }) {
+export default async function SiteLayout({ children }: { children: React.ReactNode }) {
+  const { text } = await getSiteContent()
   return (
-    <I18nProvider>
+    <I18nProvider overrides={text}>
       <ScrollProgress />
       <Navigation />
       {/* Each page owns its own <main> landmark (styled per-route); the layout
