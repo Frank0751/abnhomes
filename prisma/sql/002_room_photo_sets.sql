@@ -16,6 +16,7 @@ SET images = ARRAY[
   '/images/room-2/room-2-bedroom.jpg',
   '/images/room-2/room-2-bedroom-2.jpg',
   '/images/room-2/room-2-living-room.jpg',
+  '/images/room-2/room-2-tv-wall.jpg',
   '/images/room-2/room-2-kitchen-dining.jpg',
   '/images/room-2/room-2-kitchen.jpg',
   '/images/room-2/room-2-dining.jpg',

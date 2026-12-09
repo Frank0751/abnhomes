@@ -11,7 +11,6 @@ import { cache } from 'react'
 import type { Prisma, UnitType } from '@prisma/client'
 import { db } from '@/lib/db'
 import { dateOnly } from '@/lib/core/dates'
-import { photosForUnit } from '@/lib/marketplace/photo-sets'
 import type { CalendarDay } from '@/lib/short-stay/availability'
 import { quoteFromUnit, type Quote } from '@/lib/short-stay/pricing'
 
@@ -95,10 +94,6 @@ export async function searchMarketplace(filters: SearchFilters): Promise<SearchR
     orderBy: [{ propertyId: 'asc' }, { code: 'asc' }],
   })) as MarketplaceUnit[]
 
-  // Photography ships with the repo; database rows drift and have served
-  // 404s. Resolve before quoting and scoring so every card sees the full set.
-  for (const unit of units) unit.images = photosForUnit(unit.code, unit.images)
-
   const results: SearchResult[] = []
   for (const unit of units) {
     const quote = quoteFromUnit(unit, { checkIn, checkOut, guests: filters.guests })
@@ -168,7 +163,7 @@ async function loadListingBySlug(slug: string): Promise<ListingUnit | null> {
     where: { OR: [{ slug }, { code: slug }], ...published },
     include,
   })
-  if (exact) return { ...exact, images: photosForUnit(exact.code, exact.images) }
+  if (exact) return exact
 
   // Cards compute a unit's URL as `${property.slug}-${code}` even before the
   // slug is stored, so accept that shape too: its tail is the unit code.
@@ -176,9 +171,7 @@ async function loadListingBySlug(slug: string): Promise<ListingUnit | null> {
   const derivedCode = slug.split('-').pop()?.toUpperCase()
   if (!derivedCode) return null
 
-  return db.unit.findFirst({ where: { code: derivedCode, ...published }, include }).then((unit) =>
-    unit ? { ...unit, images: photosForUnit(unit.code, unit.images) } : unit,
-  )
+  return db.unit.findFirst({ where: { code: derivedCode, ...published }, include })
 }
 
 export type PublishedReview = Prisma.ReviewGetPayload<{
