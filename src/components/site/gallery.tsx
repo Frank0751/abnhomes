@@ -23,7 +23,7 @@ const shots: Shot[] = [
   { src: "/images/penthouse/penthouse-kitchen.jpg", title: "Penthouse Kitchen", category: "Kitchen", span: "" },
   { src: "/images/penthouse/penthouse-hall.jpg", title: "Penthouse Hall", category: "Living", span: "lg:col-span-2" },
   { src: "/images/penthouse/penthouse-master-washroom.jpg", title: "Penthouse Master Washroom", category: "Bath", span: "" },
-  { src: "/images/studio/studio-bed-and-lounge.jpg", title: "The Studio", category: "Bedroom", span: "" },
+  { src: "/images/studio/studio-room.jpg", title: "The Studio", category: "Bedroom", span: "" },
   { src: "/images/penthouse/penthouse-second-bedroom.jpg", title: "Penthouse Second Bedroom", category: "Bedroom", span: "" },
   { src: "/images/penthouse/penthouse-master-bedroom-balcony.jpg", title: "Master Bedroom Balcony", category: "Bedroom", span: "" },
   { src: "/images/penthouse/penthouse-second-washroom.jpg", title: "Penthouse Second Washroom", category: "Bath", span: "" },
