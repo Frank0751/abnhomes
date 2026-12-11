@@ -142,8 +142,7 @@ export default async function ConfirmPage({
                   </span>
                 </div>
                 <p className="text-[11px] leading-relaxed text-muted-foreground">
-                  Add-ons and promo codes update the total in the form. Free cancellation until{' '}
-                  {formatDate(cancellationDates(policy, checkIn).fullUntil)}.
+                  Add-ons and promo codes update the total in the form. Nothing to pay now: you pay when you arrive.
                 </p>
               </div>
             </div>

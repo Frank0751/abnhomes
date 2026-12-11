@@ -26,8 +26,8 @@ export default function PrivacyPage() {
             your Ghana Card number, employer and references.
           </li>
           <li>
-            <strong>When you pay:</strong> the amount, date, method and reference. Card and Mobile Money details are
-            entered on our payment provider’s page. We never see or store your card number or PIN.
+            <strong>When you pay:</strong> the amount, date, method and reference. No payment is taken on this website,
+            and we never ask for your card number or PIN.
           </li>
           <li>
             <strong>When you enquire, book a viewing or join our newsletter:</strong> what you type into that form.

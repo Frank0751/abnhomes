@@ -26,6 +26,10 @@ export default async function CancellationPolicyPage() {
   return (
     <LegalPage title="Cancellation policy" intro={cancellationSummary(policy)} updated="24 November 2026">
       <LegalSection title="The short version">
+        <p>
+          You pay when you arrive, so cancelling costs you nothing. Please tell us as early as you can. The rules below
+          apply only to money you have paid in advance by arrangement with us.
+        </p>
         <ul>
           <li>
             <strong>Full refund</strong> if you cancel{' '}
@@ -83,18 +87,16 @@ export default async function CancellationPolicyPage() {
 
       <LegalSection title="Refunds">
         <ul>
-          <li>Refunds go back to the card or Mobile Money wallet you paid with.</li>
-          <li>
-            We start a refund within 2 working days. Your bank or network can take 5 to 10 working days to show it.
-          </li>
+          <li>Money paid in advance is returned the same way you sent it.</li>
+          <li>We send it within 2 working days. A bank or network can take longer to show it.</li>
           <li>The refund is a share of what you actually paid for the stay, including extras you have not used.</li>
         </ul>
       </LegalSection>
 
-      <LegalSection title="Unpaid booking requests">
+      <LegalSection title="Booking requests">
         <p>
-          A booking request that has not been paid holds the dates for 48 hours and is then released automatically.
-          Nothing is charged and there is nothing to cancel.
+          A request holds your dates for 72 hours while our team contacts you. If we have not confirmed it by then it
+          is released. Nothing is charged and there is nothing to cancel.
         </p>
       </LegalSection>
 
@@ -109,8 +111,8 @@ export default async function CancellationPolicyPage() {
             confirm.
           </li>
           <li>
-            If the new dates cost more, the difference is added to your balance. If they cost less, our team makes
-            the change and the difference follows the refund rules above.
+            If the new dates cost more, you pay the difference when you arrive. If they cost less, our team makes the
+            change.
           </li>
           <li>Closer to arrival than that, call or WhatsApp us and we will do what we can.</li>
           <li>Nights you do not use after you have checked in are not refunded.</li>

@@ -23,7 +23,6 @@ import {
   Wrench,
 } from 'lucide-react'
 import { ReportFaultDialog } from './report-fault'
-import { PayNowButton } from './pay-now'
 import { ReviewStayButton } from './review-stay'
 import { GuidebookButton } from './guidebook'
 import { CancelStayButton } from './cancel-stay'
@@ -160,12 +159,7 @@ export default async function TenantPortal() {
 
           <div className="mt-6 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap">
             {owes && (
-              <PayNowButton
-                amountMinor={balanceMinor}
-                currency={displayCurrency}
-                propertyId={lease?.unit.property.id ?? openCharges[0]?.propertyId ?? ''}
-                className="w-full bg-white text-[#0c1a16] hover:bg-[#e7f1ef] sm:w-auto"
-              />
+              <p className="text-sm text-white/80">Pay when you arrive, or at our office. Call 054 170 4048.</p>
             )}
             {lease && (
               <ReportFaultDialog

@@ -29,7 +29,6 @@ import {
 import { ConfirmPaymentButton } from './confirm-button'
 import { IssueReceiptDialog } from './issue-receipt-dialog'
 import { RefundPaymentButton } from './refund-button'
-import { gatewayIsSimulated } from '@/lib/payments/gateway'
 
 export default async function MoneyPage() {
   const actor = await requirePermission('money:read')
@@ -95,13 +94,6 @@ export default async function MoneyPage() {
         description="Every payment, every channel. Receipt numbers are sequential and never reused — tap one to open the receipt."
         actions={<IssueReceiptDialog properties={receiptProperties} />}
       />
-
-      {gatewayIsSimulated() && (
-        <p className="mb-6 rounded border border-blue-200 bg-blue-50/70 px-4 py-2.5 text-sm text-blue-900">
-          The payment gateway is in simulation mode — no Paystack key is configured, so card and
-          mobile money flows return test references instead of charging anyone.
-        </p>
-      )}
 
       <StatGrid>
         {monthTotals.map((row) => (

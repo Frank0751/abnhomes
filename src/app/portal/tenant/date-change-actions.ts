@@ -121,7 +121,7 @@ export async function previewDateChangeAction(
         kind === 'same'
           ? 'Those dates are free, at the same price.'
           : kind === 'more'
-            ? `Those dates are free. They cost ${diff} more, which is added to your balance to pay before you arrive.`
+            ? `Those dates are free. They cost ${diff} more, which you pay when you arrive.`
             : `Those dates are free and cost ${diff} less. Because money is due back to you, our team makes this change: send the request and we will confirm it and your refund within one working day.`,
     }
   } catch (error) {
@@ -205,7 +205,7 @@ export async function changeMyStayDatesAction(
               `New dates: <b>${when}</b> · ${result.after.nights} night${result.after.nights === 1 ? '' : 's'}`,
               `Before: ${formatDate(result.before.checkIn)} to ${formatDate(result.before.checkOut)}`,
               extra
-                ? `The new dates cost ${extra} more. It has been added to your balance; please pay it in your portal before you arrive.`
+                ? `The new dates cost ${extra} more. You pay it when you arrive.`
                 : 'The price is unchanged.',
             ],
             cta: { label: 'Open my portal', url: `${siteUrl()}/portal` },
@@ -219,12 +219,12 @@ export async function changeMyStayDatesAction(
           template: 'booking_dates_changed',
           entityType: 'Reservation',
           entityId: stay.id,
-          body: `Hello ${first}, your stay at ${result.unitName} is now ${when}. Ref ${result.code}.${extra ? ` ${extra} more is due before arrival.` : ''} ABN Homes, 054 170 4048.`,
+          body: `Hello ${first}, your stay at ${result.unitName} is now ${when}. Ref ${result.code}.${extra ? ` ${extra} more is payable on arrival.` : ''} ABN Homes, 054 170 4048.`,
         })
       }
       await raiseAlert('booking.changed', {
         title: `Dates changed by guest: ${result.unitName}, ${result.code}`,
-        body: `Now ${when} (was ${formatDate(result.before.checkIn)} to ${formatDate(result.before.checkOut)}).${extra ? ` ${extra} more has been charged and is unpaid.` : ' Same price.'}`,
+        body: `Now ${when} (was ${formatDate(result.before.checkIn)} to ${formatDate(result.before.checkOut)}).${extra ? ` ${extra} more is payable on arrival.` : ' Same price.'}`,
         link: `/admin/bookings/${stay.id}`,
         propertyId: result.propertyId,
         metadata: { ref: result.code },
@@ -238,7 +238,7 @@ export async function changeMyStayDatesAction(
       ok: true,
       moved: true,
       message: extra
-        ? `Done. Your stay is now ${when}. ${extra} more has been added to your balance.`
+        ? `Done. Your stay is now ${when}. ${extra} more is payable when you arrive.`
         : `Done. Your stay is now ${when}, at the same price.`,
     }
   } catch (error) {

@@ -384,7 +384,6 @@ export async function notifyBookingRequested(reservationId: string): Promise<voi
   const { reservation, guest } = loaded
   const where = reservation.unit ? `${reservation.unit.name} · ${reservation.unit.property?.name ?? ''}` : 'your apartment'
   const total = formatMinor(reservation.totalMinor, reservation.currency)
-  const payUrl = `${siteUrl()}/pay/${reservation.code}`
 
   if (guest.email) {
     await queueMessage({
@@ -400,10 +399,9 @@ export async function notifyBookingRequested(reservationId: string): Promise<voi
         lines: [
           `<b>${where}</b> · ${dateLabel(reservation.checkIn)} → ${dateLabel(reservation.checkOut)} · ${reservation.nights} night${reservation.nights === 1 ? '' : 's'}`,
           `Total for the stay: <b>${total}</b>`,
-          'Our team reviews every request quickly — usually within a few hours. The moment your booking is confirmed we will let you know here and by SMS.',
-          `Your booking reference is <b>${reservation.code}</b>. You can also pay now to confirm instantly:`,
+          'Our team will call or message you to confirm it. There is nothing to pay now: you pay when you arrive.',
+          `Your booking reference is <b>${reservation.code}</b>. Questions? Call or WhatsApp 054 170 4048.`,
         ],
-        cta: { label: `Pay ${total} now`, url: payUrl },
       }),
     })
   }
@@ -415,7 +413,7 @@ export async function notifyBookingRequested(reservationId: string): Promise<voi
       entityType: 'Reservation',
       entityId: reservation.id,
       dedupe: true,
-      body: `Hello ${splitName(guest.name)}, we received your booking request ${reservation.code} for ${where} (${dateLabel(reservation.checkIn)}). Total ${total}. We will confirm shortly — pay anytime: ${payUrl}. ABN Homes.`,
+      body: `Hello ${splitName(guest.name)}, we received your booking request ${reservation.code} for ${where} (${dateLabel(reservation.checkIn)}). Total ${total}, paid on arrival. We will contact you to confirm. ABN Homes, 054 170 4048.`,
     })
   }
   await notifyInApp({
@@ -446,7 +444,7 @@ export async function notifyBookingConfirmed(reservationId: string): Promise<voi
   const portalUrl = `${siteUrl()}/portal`
 
   const portalLine = reservation.portalCode
-    ? `Manage your stay, pay balances and download receipts in your portal — sign in with ${guest.email ?? guest.phone ?? 'your contact details'} and code <b>${reservation.portalCode}</b>.`
+    ? `Manage your stay and download receipts in your portal — sign in with ${guest.email ?? guest.phone ?? 'your contact details'} and code <b>${reservation.portalCode}</b>.`
     : ''
   const doorLine = reservation.doorCode
     ? `Your door code, active from check-in day: <b>${reservation.doorCode}</b>. ${reservation.accessNotes ?? ''}`
@@ -466,6 +464,7 @@ export async function notifyBookingConfirmed(reservationId: string): Promise<voi
         lines: [
           `<b>${where}</b><br/>${dateLabel(reservation.checkIn)} → ${dateLabel(reservation.checkOut)} · ${reservation.nights} night${reservation.nights === 1 ? '' : 's'} · ${total}`,
           `Address: ${address}`,
+          'Payment is made when you arrive, unless we have agreed otherwise with you.',
           doorLine,
           portalLine,
         ],

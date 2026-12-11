@@ -19,7 +19,7 @@ import { BedDouble, Users, ArrowRight, SlidersHorizontal, Star, Zap } from 'luci
 export const metadata: Metadata = {
   title: 'Check availability',
   description:
-    'See live availability and nightly rates for ABN Homes serviced apartments in Accra. Book directly with the owner — mobile money, card, no platform fees.',
+    'See live availability and nightly rates for ABN Homes serviced apartments in Accra. Book directly with the owner and pay when you arrive.',
 }
 
 
@@ -125,7 +125,7 @@ export default async function BookPage({
           <h1 className="font-serif text-4xl tracking-tight text-balance sm:text-5xl">Find your stay</h1>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground text-balance">
             Live availability across our apartments in Accra. Book directly with the operator —
-            mobile money or card, no platform fee in between.
+            pay when you arrive, with no platform fee in between.
           </p>
         </header>
 
@@ -300,18 +300,6 @@ export default async function BookPage({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <a
-                rel="nofollow"
-                href={filters.instantOnly ? relaxed({ instant: null }) : relaxed({ instant: '1' })}
-                className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs transition ${
-                  filters.instantOnly
-                    ? 'border-[#00a878] bg-[#00a878]/10 font-medium text-[#00a878]'
-                    : 'border-black/12 text-foreground/75 hover:border-black/25'
-                }`}
-              >
-                <Zap className="size-3.5" />
-                Instant book only
-              </a>
               <a rel="nofollow" href={`/book?checkIn=${toISODate(checkIn)}&checkOut=${toISODate(checkOut)}&guests=${guests}`} className="text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground">
                 Clear all filters
               </a>
