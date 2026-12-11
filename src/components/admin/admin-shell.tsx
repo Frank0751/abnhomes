@@ -40,6 +40,8 @@ import { cn } from '@/lib/utils'
 import { ROLE_LABELS, type Permission } from '@/lib/rbac'
 import type { Role } from '@prisma/client'
 import { Button } from '@/components/ui/button'
+import { CommandMenu, type Jump } from './command-menu'
+import { ACCENTS, MENU_TINT, accentFor } from './theme'
 import { NotificationBell } from '@/components/admin/notification-bell'
 
 type NavItem = {
@@ -135,17 +137,30 @@ export function AdminShell({
     (g) => g.items.length > 0
   )
 
+  const accent = ACCENTS[accentFor(pathname)]
+  const can = (p: Permission) => permissions.includes(p)
+  const jumps: Jump[] = [
+    ...(can('bookings:write') ? [{ label: 'New booking', href: '/admin/bookings/new', group: 'Actions', icon: BedDouble }] : []),
+    ...(can('units:write') ? [{ label: 'Add a room', href: '/admin/rooms/new', group: 'Actions', icon: DoorOpen }] : []),
+    ...(can('users:manage') ? [{ label: 'Invite staff', href: '/admin/users/invite', group: 'Actions', icon: UserPlus }] : []),
+    ...(can('settings:write') ? [{ label: 'Add website photos', href: '/admin/content?tab=media', group: 'Actions', icon: PenSquare }] : []),
+    ...groups.flatMap((g) => g.items.map((i) => ({ label: i.label, href: i.href, group: g.group, icon: i.icon }))),
+  ]
+
   return (
-    <div className="min-h-dvh bg-[#eff3f0] text-foreground">
+    <div
+      className="min-h-dvh bg-[#f3f6fb] text-foreground"
+      style={{ '--a': accent.a, '--b': accent.b } as React.CSSProperties}
+    >
       {/* Mobile bar. Staff on site are on a phone, not a laptop. */}
-      <div className="lg:hidden sticky top-0 z-40 flex items-center justify-between border-b border-black/8 bg-[#f5f7f5]/95 px-4 py-3 backdrop-blur print:hidden">
+      <div className="adm-banner sticky top-0 z-40 flex items-center justify-between px-4 py-3 text-white lg:hidden print:hidden">
         <Link href="/admin" className="flex items-center gap-2">
           <Image src="/images/logo/abn-badge.png" alt="" width={26} height={26} />
           <span className="font-serif text-sm">ABN Operations</span>
         </Link>
         <button
           onClick={() => setOpen((v) => !v)}
-          className="rounded p-2 hover:bg-black/5"
+          className="rounded p-2 hover:bg-white/15"
           aria-label={open ? 'Close menu' : 'Open menu'}
           aria-expanded={open}
         >
@@ -156,15 +171,15 @@ export function AdminShell({
       <div className="lg:grid lg:grid-cols-[248px_minmax(0,1fr)] print:block">
         <aside
           className={cn(
-            'border-r border-black/8 bg-[#f5f7f5] lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto print:hidden',
+            'adm-menu bg-gradient-to-b from-[#0b1220] via-[#0f1a2e] to-[#0b1f1a] text-slate-200 lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto print:hidden',
             open ? 'block' : 'hidden lg:block'
           )}
         >
           <div className="hidden lg:flex items-center gap-2.5 px-5 py-5">
-            <Image src="/images/logo/abn-badge.png" alt="" width={30} height={30} />
+            <Image src="/images/logo/abn-badge.png" alt="" width={34} height={34} className="rounded-md" />
             <div className="leading-tight">
-              <p className="font-serif text-sm tracking-tight">ABN Homes</p>
-              <p className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+              <p className="font-serif text-sm tracking-tight text-white">ABN Homes</p>
+              <p className="text-[11px] uppercase tracking-[0.14em] text-emerald-300">
                 Operations
               </p>
             </div>
@@ -173,7 +188,7 @@ export function AdminShell({
           <nav className="px-3 pb-6 lg:pt-1 pt-3">
             {groups.map((group) => (
               <div key={group.group} className="mb-5">
-                <p className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground/70">
+                <p className="px-2 pb-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-slate-400">
                   {group.group}
                 </p>
                 <ul className="space-y-0.5">
@@ -190,13 +205,22 @@ export function AdminShell({
                           onClick={() => setOpen(false)}
                           aria-current={active ? 'page' : undefined}
                           className={cn(
-                            'flex items-center gap-2.5 rounded px-2.5 py-2 text-[13px] transition-colors',
+                            'group flex items-center gap-2.5 rounded-lg px-2 py-1.5 text-[13px] transition',
                             active
-                              ? 'bg-primary text-primary-foreground'
-                              : 'text-foreground/75 hover:bg-black/5 hover:text-foreground'
+                              ? 'bg-white font-semibold text-slate-900 shadow-md'
+                              : 'text-slate-300 hover:translate-x-0.5 hover:bg-white/10 hover:text-white'
                           )}
                         >
-                          <Icon className="size-4 shrink-0" />
+                          <span
+                            className="flex size-7 shrink-0 items-center justify-center rounded-md transition group-hover:scale-110"
+                            style={
+                              active
+                                ? { background: `linear-gradient(135deg, ${ACCENTS[accentFor(item.href)].a}, ${ACCENTS[accentFor(item.href)].b})`, color: '#fff' }
+                                : { background: 'rgba(255,255,255,0.07)', color: MENU_TINT[accentFor(item.href)] }
+                            }
+                          >
+                            <Icon className="size-4" />
+                          </span>
                           {item.label}
                         </Link>
                       </li>
@@ -207,34 +231,34 @@ export function AdminShell({
             ))}
           </nav>
 
-          <div className="mt-auto border-t border-black/8 px-5 py-4">
-            <p className="text-[13px] font-medium leading-tight">{user.name}</p>
-            <p className="text-[11px] text-muted-foreground">{ROLE_LABELS[user.role]}</p>
-            <p className="mt-0.5 text-[11px] text-muted-foreground">{user.scopeLabel}</p>
+          <div className="mt-auto border-t border-white/10 px-5 py-4">
+            <p className="text-[13px] font-medium leading-tight text-white">{user.name}</p>
+            <p className="text-[11px] text-slate-400">{ROLE_LABELS[user.role]}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400">{user.scopeLabel}</p>
             <Link
               href="/admin/account"
               onClick={() => setOpen(false)}
-              className="mt-2 inline-block text-[12px] text-muted-foreground underline underline-offset-2 hover:text-foreground"
+              className="mt-2 inline-block text-[12px] text-slate-300 underline underline-offset-2 hover:text-white"
             >
               Change password
             </Link>
             <Button
               variant="ghost"
               size="sm"
-              className="mt-3 h-8 w-full justify-start px-2 text-[13px] text-muted-foreground hover:text-foreground"
+              className="mt-3 h-8 w-full justify-start px-2 text-[13px] text-slate-300 hover:bg-white/10 hover:text-white"
               onClick={() => signOut({ callbackUrl: '/signin' })}
             >
               <LogOut className="mr-2 size-3.5" />
               Sign out
             </Button>
 
-            <p className="mt-3 border-t border-black/5 pt-3 text-[10px] text-muted-foreground/70">
+            <p className="mt-3 border-t border-white/10 pt-3 text-[10px] text-slate-500">
               Built by{' '}
               <a
                 href="https://koombei.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-medium underline-offset-2 hover:text-foreground hover:underline"
+                className="font-medium underline-offset-2 hover:text-white hover:underline"
               >
                 KoomBei
               </a>
@@ -243,7 +267,7 @@ export function AdminShell({
         </aside>
 
         <div className="min-w-0">
-          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-black/8 bg-[#eff3f0]/85 px-4 py-2 backdrop-blur sm:px-8 print:hidden">
+          <header className="sticky top-0 z-30 flex items-center justify-between border-b border-black/8 bg-white/80 px-4 py-2 backdrop-blur sm:px-8 print:hidden">
             <div className="flex items-center gap-4">
               <span className="hidden text-[11px] uppercase tracking-[0.14em] text-muted-foreground sm:block">
                 Operations console
@@ -258,9 +282,12 @@ export function AdminShell({
                 View site
               </a>
             </div>
-            <NotificationBell />
+            <div className="flex items-center gap-2">
+              <CommandMenu items={jumps} />
+              <NotificationBell />
+            </div>
           </header>
-          <main className="min-w-0 px-4 py-6 sm:px-8 sm:py-10">{children}</main>
+          <main key={pathname} className="admin-area min-w-0 px-4 py-6 sm:px-8 sm:py-8">{children}</main>
         </div>
       </div>
     </div>

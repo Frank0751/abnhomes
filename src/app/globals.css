@@ -513,3 +513,54 @@ html[lang="zh"] h1, html[lang="zh"] h2, html[lang="zh"] h3,
 html[lang="zh"] .font-serif, html[lang="zh"] .font-display {
   font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", sans-serif !important;
 }
+
+/* ------------------------------------------------------------------------
+   Operations console colour. --a and --b are the current area's pair, set by
+   the admin shell from the page address; the portals fall back to the brand.
+   ------------------------------------------------------------------------ */
+:root {
+  --a: #047857;
+  --b: #0e7490;
+}
+
+.adm-banner {
+  background:
+    radial-gradient(420px 160px at 85% -20%, rgba(255, 255, 255, 0.28), transparent 70%),
+    radial-gradient(360px 180px at 5% 120%, rgba(255, 255, 255, 0.18), transparent 70%),
+    linear-gradient(120deg, var(--a), var(--b));
+}
+
+.adm-panel-head {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--a) 12%, white), color-mix(in srgb, var(--b) 6%, white));
+}
+
+/* Each figure in a row takes its own colour in turn. */
+.stat-grid > * { --c: #059669; }
+.stat-grid > :nth-child(6n + 2) { --c: #7c3aed; }
+.stat-grid > :nth-child(6n + 3) { --c: #0284c7; }
+.stat-grid > :nth-child(6n + 4) { --c: #d97706; }
+.stat-grid > :nth-child(6n + 5) { --c: #e11d48; }
+.stat-grid > :nth-child(6n + 6) { --c: #4f46e5; }
+
+.stat-card {
+  border-color: color-mix(in srgb, var(--c, #059669) 28%, white);
+  background: linear-gradient(160deg, white 45%, color-mix(in srgb, var(--c, #059669) 12%, white));
+}
+
+.admin-area tbody tr { transition: background-color 0.15s; }
+.admin-area tbody tr:hover { background-color: color-mix(in srgb, var(--a) 7%, white); }
+.admin-area thead th { color: color-mix(in srgb, var(--a) 85%, black); background: color-mix(in srgb, var(--a) 6%, white); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .admin-area > * { animation: adm-rise 0.35s ease-out both; }
+}
+@keyframes adm-rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* A quiet scrollbar on the dark menu. */
+.adm-menu { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.18) transparent; }
+.adm-menu::-webkit-scrollbar { width: 6px; }
+.adm-menu::-webkit-scrollbar-track { background: transparent; }
+.adm-menu::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.18); border-radius: 6px; }

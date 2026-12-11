@@ -6,7 +6,20 @@
 
 import { cn } from '@/lib/utils'
 import { formatMinor } from '@/lib/core/money'
-import { ArrowDownRight, ArrowUpRight, Inbox } from 'lucide-react'
+import {
+  ArrowDownRight,
+  ArrowUpRight,
+  Banknote,
+  BedDouble,
+  CalendarDays,
+  Inbox,
+  Percent,
+  Sparkles,
+  TriangleAlert,
+  Users,
+  Wallet,
+} from 'lucide-react'
+import { CountUp } from './count-up'
 import type { Currency, SyncState } from '@prisma/client'
 
 export function PageHeader({
@@ -19,13 +32,11 @@ export function PageHeader({
   actions?: React.ReactNode
 }) {
   return (
-    <header className="mb-8 flex flex-col items-center gap-4 text-center">
-      <div className="min-w-0">
+    <header className="mb-8 space-y-4 text-center">
+      <div className="adm-banner overflow-hidden rounded-2xl px-5 py-7 text-white shadow-lg sm:py-9">
         <h1 className="font-serif text-2xl tracking-tight text-balance sm:text-3xl">{title}</h1>
         {description && (
-          <p className="mx-auto mt-1.5 max-w-2xl text-sm text-muted-foreground text-balance">
-            {description}
-          </p>
+          <p className="mx-auto mt-2 max-w-2xl text-sm text-white/90 text-balance">{description}</p>
         )}
       </div>
       {actions && <div className="flex flex-wrap items-center justify-center gap-2">{actions}</div>}
@@ -47,19 +58,23 @@ export function StatCard({
   delta?: React.ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-black/[0.08] bg-white px-5 py-4 shadow-soft">
-      <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">
-        {label}
-      </p>
+    <div className="stat-card relative overflow-hidden rounded-xl border px-5 py-4 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:shadow-lg">
+      <span aria-hidden className="absolute inset-x-0 top-0 h-1 bg-[var(--c,#059669)]" />
+      <div className="flex items-start justify-between gap-2">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted-foreground">{label}</p>
+        <span aria-hidden className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[var(--c,#059669)] text-white shadow-sm">
+          <StatIcon label={label} />
+        </span>
+      </div>
       <p
         className={cn(
-          'mt-1.5 font-serif text-2xl tracking-tight tabular-nums',
+          'mt-1 font-serif text-2xl tracking-tight tabular-nums',
           tone === 'positive' && 'text-emerald-700',
           tone === 'warning' && 'text-amber-700',
           tone === 'critical' && 'text-red-700'
         )}
       >
-        {value}
+        <CountUp value={value} />
       </p>
       <div className="mt-0.5 flex items-center gap-2">
         {delta}
@@ -67,6 +82,27 @@ export function StatCard({
       </div>
     </div>
   )
+}
+
+/** A picture that matches what the figure is about. */
+function StatIcon({ label }: { label: string }) {
+  const l = label.toLowerCase()
+  const Icon = /outstanding|over|arrears|overdue|failed|suspended/.test(l)
+    ? TriangleAlert
+    : /occupancy|collection|%/.test(l)
+      ? Percent
+      : /revenue|received|rate|due|paid|expense|net|income|spend/.test(l)
+        ? Banknote
+        : /house|night|room|unit|stay/.test(l)
+          ? BedDouble
+          : /arriv|booking|month|today/.test(l)
+            ? CalendarDays
+            : /account|staff|guest|tenant|user|owner/.test(l)
+              ? Users
+              : /balance|deposit/.test(l)
+                ? Wallet
+                : Sparkles
+  return <Icon className="size-4" />
 }
 
 /**
@@ -116,7 +152,7 @@ export function Delta({
 
 export function StatGrid({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
-    <div className={cn('grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]', className)}>
+    <div className={cn('stat-grid grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(180px,1fr))]', className)}>
       {children}
     </div>
   )
@@ -142,11 +178,11 @@ export function Money({
 }
 
 const PILL_TONES = {
-  neutral: 'bg-black/5 text-foreground/70',
-  positive: 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200',
-  warning: 'bg-amber-50 text-amber-900 ring-1 ring-amber-200',
-  critical: 'bg-red-50 text-red-800 ring-1 ring-red-200',
-  info: 'bg-blue-50 text-blue-800 ring-1 ring-blue-200',
+  neutral: 'bg-slate-100 text-slate-700 ring-1 ring-slate-200',
+  positive: 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300',
+  warning: 'bg-amber-100 text-amber-900 ring-1 ring-amber-300',
+  critical: 'bg-rose-100 text-rose-800 ring-1 ring-rose-300',
+  info: 'bg-sky-100 text-sky-800 ring-1 ring-sky-300',
 } as const
 
 export type PillTone = keyof typeof PILL_TONES
@@ -256,8 +292,10 @@ export function EmptyState({
   action?: React.ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-dashed border-black/12 bg-white/40 px-6 py-14 text-center">
-      <Inbox className="mx-auto mb-3 size-6 text-black/25" strokeWidth={1.5} />
+    <div className="rounded-xl border border-dashed border-[color-mix(in_srgb,var(--a)_30%,white)] bg-white/60 px-6 py-12 text-center">
+      <span className="adm-banner mx-auto mb-3 flex size-11 items-center justify-center rounded-full text-white">
+        <Inbox className="size-5" strokeWidth={1.75} />
+      </span>
       <p className="font-serif text-lg tracking-tight">{title}</p>
       {description && (
         <p className="mx-auto mt-1.5 max-w-sm text-sm text-muted-foreground text-balance">
@@ -283,14 +321,14 @@ export function Panel({
   className?: string
 }) {
   return (
-    <section className={cn('rounded-xl border border-black/[0.08] bg-white shadow-soft', className)}>
+    <section className={cn('overflow-hidden rounded-xl border border-black/[0.08] bg-white shadow-soft transition-shadow hover:shadow-md', className)}>
       {(title || actions) && (
         // Three columns so the title sits in the true centre of the panel
         // whether or not there are buttons on the right.
-        <div className="grid items-center gap-3 border-b border-black/[0.06] px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)]">
+        <div className="adm-panel-head grid items-center gap-3 border-b border-black/[0.06] px-5 py-3.5 sm:grid-cols-[minmax(0,1fr)_minmax(0,3fr)_minmax(0,1fr)]">
           <span className="hidden sm:block" aria-hidden />
           <div className="min-w-0 text-center">
-            {title && <h2 className="font-serif text-[17px] tracking-tight">{title}</h2>}
+            {title && <h2 className="font-serif text-[17px] tracking-tight text-[color-mix(in_srgb,var(--a)_80%,black)]">{title}</h2>}
             {description && (
               <p className="mt-0.5 text-xs text-muted-foreground">{description}</p>
             )}
