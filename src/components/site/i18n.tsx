@@ -12,17 +12,9 @@
 
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { dictionaries } from "./dictionaries";
+import { LANGUAGES, type Language } from "./languages";
 
-export type Language = "en" | "fr" | "es" | "ar" | "de" | "zh";
-
-export const LANGUAGES: { code: Language; label: string; dir: "ltr" | "rtl" }[] = [
-  { code: "en", label: "English", dir: "ltr" },
-  { code: "fr", label: "Français", dir: "ltr" },
-  { code: "es", label: "Español", dir: "ltr" },
-  { code: "ar", label: "العربية", dir: "rtl" },
-  { code: "de", label: "Deutsch", dir: "ltr" },
-  { code: "zh", label: "中文", dir: "ltr" },
-];
+export { LANGUAGES, type Language };
 
 export const LANGUAGE_KEY = "abn-lang";
 
