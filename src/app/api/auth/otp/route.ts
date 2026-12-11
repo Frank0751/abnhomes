@@ -22,6 +22,9 @@ export async function POST(request: Request) {
   }
 
   const result = await issueLoginCode(phone)
+  if (!result.ok) {
+    return NextResponse.json({ ok: false, message: result.reason ?? 'Could not send a code.' }, { status: 503 })
+  }
 
   return NextResponse.json({
     ok: true,

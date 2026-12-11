@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import { recordPayment } from '@/lib/core/ledger'
 import { afterPaymentRecorded } from '@/lib/payments/after-payment'
 import { loadIntent } from '@/lib/payments/gateway'
+import { simulationAllowed } from '@/lib/payments/paystack'
 
 /**
  * Settle the simulated checkout. This is the demo rail: it writes a real
@@ -13,6 +14,9 @@ import { loadIntent } from '@/lib/payments/gateway'
  * booking journey can be exercised end to end without merchant keys.
  */
 export async function completeSimulatedPaymentAction(formData: FormData): Promise<void> {
+  // A server action can be called without ever opening the page, so it checks too.
+  if (!simulationAllowed()) redirect('/book')
+
   const reference = String(formData.get('reference') ?? '')
   const intent = await loadIntent(reference)
   if (!intent) redirect(`/payments/callback?reference=${encodeURIComponent(reference)}&missing=1`)

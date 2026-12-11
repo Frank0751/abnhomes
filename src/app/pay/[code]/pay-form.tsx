@@ -21,6 +21,7 @@ export function PayForm({
   depositMinor,
   needsPhone,
   suggestedPhone,
+  rate,
 }: {
   reservationId: string
   currency: Currency
@@ -28,6 +29,8 @@ export function PayForm({
   depositMinor: number
   needsPhone: boolean
   suggestedPhone: string
+  /** Cedis per dollar, when the price is in dollars; null for cedi bills. */
+  rate: number | null
 }) {
   const [state, formAction, pending] = useActionState<PayResult, FormData>(startReservationPaymentAction, undefined)
   const [channel, setChannel] = useState('MOMO_MTN')
@@ -137,6 +140,13 @@ export function PayForm({
         <Lock className="size-4" />
         {pending ? 'Starting secure checkout…' : `Pay ${formatMinor(payingMinor, currency)} securely`}
       </button>
+      {rate && (
+        <p className="mt-2 rounded-lg bg-[#eff3f0] px-3 py-2 text-center text-[12px] leading-relaxed text-[#0c1a16]">
+          You will be charged <strong>{formatMinor(Math.round(payingMinor * rate), 'GHS')}</strong> (US$1 = GH₵
+          {rate.toFixed(2)}). Paying with a foreign card, your bank converts it back, so your statement may differ
+          slightly from {formatMinor(payingMinor, currency)}.
+        </p>
+      )}
       <p className="mt-3 text-center text-[11px] leading-relaxed text-[#8a93a5]">
         You will be taken to Paystack's secure checkout. Card details never touch our servers.
       </p>

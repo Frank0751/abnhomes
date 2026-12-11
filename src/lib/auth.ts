@@ -232,6 +232,19 @@ export async function issueLoginCode(
   const phone = normalisePhone(rawPhone)
   if (!phone) return { ok: false, reason: 'That does not look like a valid phone number.' }
 
+  // Without a text-message service a code cannot reach its owner. Showing it
+  // on screen instead would let anyone who knows a number sign in as them, so
+  // on a deployed site phone sign-in is simply closed until SMS is set up.
+  const { channelConfig } = await import('@/lib/notify')
+  const smsReady = channelConfig().sms.configured
+  const onDevMachine = process.env.NODE_ENV !== 'production'
+  if (!smsReady && !onDevMachine) {
+    return {
+      ok: false,
+      reason: 'Text message sign-in is not available yet. Use your booking code, or call 054 170 4048.',
+    }
+  }
+
   const user = await db.user.findFirst({ where: { phone: { in: phoneVariants(phone) } } })
 
   // Do not reveal whether the number is registered.
@@ -257,8 +270,7 @@ export async function issueLoginCode(
     template: 'login_otp',
   })
 
-  const isSimulated = !process.env.SMS_API_KEY
-  return { ok: true, ...(isSimulated ? { devCode: code } : {}) }
+  return { ok: true, ...(!smsReady && onDevMachine ? { devCode: code } : {}) }
 }
 
 export async function hashPassword(plain: string): Promise<string> {

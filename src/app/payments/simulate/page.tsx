@@ -1,6 +1,8 @@
 import Link from 'next/link'
 import { formatMinor } from '@/lib/core/money'
+import { notFound } from 'next/navigation'
 import { loadIntent } from '@/lib/payments/gateway'
+import { simulationAllowed } from '@/lib/payments/paystack'
 import { db } from '@/lib/db'
 import { completeSimulatedPaymentAction } from './actions'
 
@@ -16,6 +18,9 @@ export default async function SimulateCheckoutPage({
 }: {
   searchParams: Promise<{ reference?: string; amount?: string; currency?: string; channel?: string }>
 }) {
+  // Does not exist anywhere but a developer's machine.
+  if (!simulationAllowed()) notFound()
+
   const sp = await searchParams
   const reference = sp.reference ?? ''
   const intent = reference ? await loadIntent(reference) : null
