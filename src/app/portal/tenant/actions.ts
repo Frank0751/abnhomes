@@ -4,12 +4,10 @@ import { revalidatePath } from 'next/cache'
 import { db } from '@/lib/db'
 import { requireParty } from '@/lib/session'
 import { createTicket } from '@/lib/operations/tickets'
-import { startPayment } from '@/lib/payments/gateway'
 import { cancelReservation } from '@/lib/short-stay/reservations'
 import { getCancellationPolicy } from '@/lib/policies'
 import { refundPercent } from '@/lib/core/cancellation'
 import { dateOnly } from '@/lib/core/dates'
-import type { Currency, PaymentChannel } from '@prisma/client'
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string }
 
@@ -65,57 +63,6 @@ export async function reportFaultAction(formData: FormData): Promise<ActionResul
   }
 }
 
-/** Start an online payment for whatever the tenant currently owes. */
-export async function startTenantPaymentAction(
-  amountMinor: number,
-  channel: PaymentChannel
-): Promise<{ ok: true; redirectUrl: string; simulated: boolean } | { ok: false; error: string }> {
-  try {
-    const { partyId } = await requireParty()
-
-    let propertyId: string | null = null
-    let currency: Currency = 'GHS'
-
-    const lease = await db.lease.findFirst({
-      where: { tenantPartyId: partyId, status: 'ACTIVE' },
-      include: { unit: { select: { propertyId: true } } },
-    })
-
-    if (lease) {
-      propertyId = lease.unit.propertyId
-    } else {
-      // Short-stay guests have no lease. Their booking charges carry the
-      // property and currency, so pay against those instead.
-      const charge = await db.charge.findFirst({
-        where: { partyId, status: { in: ['OPEN', 'PART_PAID'] } },
-        orderBy: { dueDate: 'asc' },
-        select: { propertyId: true, currency: true },
-      })
-      if (!charge) return { ok: false, error: 'There is nothing to pay right now.' }
-      propertyId = charge.propertyId
-      currency = charge.currency
-    }
-
-    if (amountMinor <= 0) return { ok: false, error: 'There is nothing to pay.' }
-
-    const result = await startPayment({
-      propertyId,
-      partyId,
-      amountMinor,
-      currency,
-      channel,
-      metadata: { purpose: 'Payment from the tenant portal' },
-    })
-
-    return { ok: true, redirectUrl: result.redirectUrl, simulated: result.simulated }
-  } catch (error) {
-    return {
-      ok: false,
-      error: error instanceof Error ? error.message : 'Could not start the payment.',
-    }
-  }
-}
-
 /**
  * A guest cancelling their own confirmed stay.
  *
@@ -144,12 +91,14 @@ export async function cancelMyStayAction(reservationId: string): Promise<ActionR
 
     const policy = await getCancellationPolicy()
     const percent = refundPercent(policy, stay.checkIn)
+    // Nothing is taken in advance unless the team arranged it, so the note
+    // tells staff what to return only if something was in fact paid.
     const refundLine =
       percent === 100
-        ? 'Full refund of the amount paid is due under the cancellation policy.'
+        ? 'If anything was paid in advance, it is due back in full.'
         : percent > 0
-          ? `${percent}% of the amount paid is due as a refund under the cancellation policy.`
-          : 'No refund is due under the cancellation policy.'
+          ? `If anything was paid in advance, ${percent}% of it is due back.`
+          : 'Nothing paid in advance is due back under the cancellation policy.'
 
     await cancelReservation(stay.id, {
       reason: `Cancelled online by the guest. ${refundLine}`,
@@ -159,10 +108,7 @@ export async function cancelMyStayAction(reservationId: string): Promise<ActionR
     revalidatePath('/portal/tenant')
     return {
       ok: true,
-      message:
-        percent > 0
-          ? `Booking ${stay.code} is cancelled. ${percent === 100 ? 'A full refund' : `A ${percent}% refund`} will be sent to the way you paid; we start it within 2 working days.`
-          : `Booking ${stay.code} is cancelled.`,
+      message: `Booking ${stay.code} is cancelled.`,
     }
   } catch (error) {
     console.error('[portal] guest cancellation failed', error)

@@ -48,10 +48,10 @@ export function CancelStayButton({
 
   const refundText =
     refundPercent === 100
-      ? 'You will get a full refund of what you paid.'
+      ? 'Nothing will be charged. If you paid anything in advance, it comes back in full.'
       : refundPercent > 0
-        ? `You will get ${refundPercent}% of what you paid back.`
-        : 'This booking is now non-refundable: nothing will be paid back.'
+        ? `If you paid anything in advance, ${refundPercent}% of it comes back.`
+        : 'Anything paid in advance is no longer refundable this close to your arrival.'
 
   return (
     <div className="rounded-lg border border-red-200 bg-red-50/60 p-3 text-sm">

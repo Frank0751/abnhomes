@@ -26,7 +26,6 @@ export type BookingResult =
       ok: true
       code: string
       reservationId: string
-      payUrl: string
       totalMinor: number
       currency: string
     }
@@ -117,11 +116,11 @@ export async function requestBookingAction(
       couponCode: input.couponCode?.trim().toUpperCase() || undefined,
       arrivalTime: input.arrivalTime || null,
       purpose: input.purpose ?? null,
-      // An unpaid web request holds the dates for 48 hours, then the sweeper
-      // releases them.
-      expiresAt: new Date(Date.now() + 48 * 3600_000),
-      // Held, not confirmed. A booking becomes real when it is paid for or
-      // when the office confirms it, never on the strength of a web form.
+      // A web request holds the dates for 72 hours while the team gets in
+      // touch; if nobody confirms it, the sweeper releases them.
+      expiresAt: new Date(Date.now() + 72 * 3600_000),
+      // Held, not confirmed. A booking becomes real when the office confirms
+      // it, never on the strength of a web form. Payment is taken on arrival.
       status: 'PENDING',
     })
 
@@ -149,13 +148,10 @@ export async function requestBookingAction(
       console.error('[booking] notification failed', notifyError)
     }
 
-    // The guest pays on their own page — channel of their choice, deposit or
-    // full amount — so we always hand back the payment link.
     return {
       ok: true,
       code: reservation.code,
       reservationId: reservation.id,
-      payUrl: `/pay/${reservation.code}`,
       totalMinor: reservation.totalMinor,
       currency: reservation.currency,
     }

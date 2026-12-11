@@ -95,23 +95,18 @@ export function BookingRequestForm({
           Your dates are held
         </p>
         <p className="mt-2 text-sm leading-relaxed text-emerald-950/80">
-          Reference <strong className="font-mono">{state.code}</strong>. We have emailed your
-          confirmation and texted the same details to your phone. Pay now to confirm instantly —
-          mobile money and cards both work, and you can pay just the one-night deposit if you
-          prefer.
+          Reference <strong className="font-mono">{state.code}</strong>. Our team will call or message you to confirm
+          your booking. There is nothing to pay now: you pay{' '}
+          <strong>{formatMinor(state.totalMinor, state.currency as never)}</strong> when you arrive.
         </p>
-        <Link
-          href={state.payUrl}
+        <a
+          href={`https://wa.me/233541704048?text=${encodeURIComponent(`Hello ABN Homes, I have just requested booking ${state.code}.`)}`}
           className="mt-5 inline-flex items-center justify-center rounded-lg bg-[#00a878] px-5 py-3 text-sm font-semibold text-white shadow-soft transition hover:bg-[#00916a]"
         >
-          Pay {formatMinor(state.totalMinor, state.currency as never)} securely →
-        </Link>
+          Message us on WhatsApp
+        </a>
         <p className="mt-3 text-xs text-emerald-950/70">
-          The hold lasts 48 hours. Questions? Call or WhatsApp{' '}
-          <a href="https://wa.me/233541704048" className="underline underline-offset-2">
-            054 170 4048
-          </a>
-          .
+          We hold your dates for 72 hours while we confirm. Questions? Call 054 170 4048.
         </p>
       </div>
     )

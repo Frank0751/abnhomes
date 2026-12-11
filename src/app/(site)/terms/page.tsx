@@ -39,8 +39,9 @@ export default async function TermsPage() {
         <ul>
           <li>The total is shown before you pay. It includes every charge we make for the stay; there are no hidden fees.</li>
           <li>
-            Payment is taken by card or Mobile Money through our payment provider. If your bank or network converts
-            currency, its rate and charges are between you and them.
+            No payment is taken online. You pay when you arrive, by cash, Mobile Money or bank transfer, unless we
+            agree something else with you beforehand. Prices are in US dollars; if you pay in cedis we use the rate on
+            the day.
           </li>
           <li>Extras you add, such as an airport pickup, are charged at the price shown when you add them.</li>
         </ul>

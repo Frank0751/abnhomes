@@ -624,19 +624,12 @@ export default async function StayPage({
                 href={bookUrl}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00a878] px-4 py-3.5 text-sm font-semibold text-white shadow-soft transition hover:bg-[#00916a]"
               >
-                {hasDates ? (unit.instantBook ? 'Book instantly' : 'Request to book') : 'Choose dates & book'}
+                {hasDates ? 'Request to book' : 'Choose dates & book'}
                 <ArrowRight className="size-4" />
               </Link>
 
               <p className="mt-3 text-center text-[11px] leading-relaxed text-muted-foreground">
-                {hasDates ? (
-                  <>
-                    Free cancellation until {formatDate(cancelBy.fullUntil)}
-                    {cancelBy.partialUntil && ` · ${policy.partialPercent}% refund until ${formatDate(cancelBy.partialUntil)}`}
-                  </>
-                ) : (
-                  cancellationSummary(policy)
-                )}{' '}
+                Nothing to pay now: you pay when you arrive. Free to cancel.{' '}
                 <Link href="/cancellation-policy" className="underline underline-offset-2">
                   Details
                 </Link>

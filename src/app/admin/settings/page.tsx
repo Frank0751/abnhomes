@@ -1,6 +1,6 @@
 import { requirePermission } from '@/lib/session'
 import { db } from '@/lib/db'
-import { supportedChannels, gatewayIsSimulated } from '@/lib/payments/gateway'
+import { supportedChannels } from '@/lib/payments/gateway'
 import { baseCurrency } from '@/lib/core/ledger'
 import { formatDate, formatDateTime } from '@/lib/core/dates'
 import { ROLE_LABELS } from '@/lib/rbac'
@@ -102,12 +102,8 @@ export default async function SettingsPage() {
           </Panel>
 
           <Panel
-            title="Payment channels"
-            description={
-              gatewayIsSimulated()
-                ? 'The gateway is in simulation mode — no Paystack key is configured.'
-                : 'Live through Paystack.'
-            }
+            title="How guests pay"
+            description="On arrival or as arranged with your team. Staff record each payment against the booking."
           >
             <ul className="divide-y divide-black/6">
               {channels.map((channel) => (
@@ -116,17 +112,11 @@ export default async function SettingsPage() {
                     <div className="min-w-0">
                       <p className="text-sm font-medium">{channel.label}</p>
                       <p className="text-xs text-muted-foreground">{channel.description}</p>
-                      {channel.note && (
-                        <p className="mt-1 text-xs text-amber-800">{channel.note}</p>
-                      )}
                     </div>
                     <div className="flex shrink-0 items-center gap-1.5">
                       <span className="text-[11px] text-muted-foreground">
                         {channel.currencies.join(', ')}
                       </span>
-                      <Pill tone={channel.available ? 'positive' : 'neutral'}>
-                        {channel.available ? 'On' : 'Off'}
-                      </Pill>
                     </div>
                   </div>
                 </li>
