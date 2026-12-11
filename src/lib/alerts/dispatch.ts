@@ -18,6 +18,7 @@
  * logged and swallowed.
  */
 
+import { OFFICE_EMAIL } from '@/lib/office'
 import { db } from '@/lib/db'
 import { queueMessage, emailHtml } from '@/lib/notify'
 import { definitionFor, type AlertEvent } from './registry'
@@ -71,6 +72,7 @@ export async function raiseAlert(event: AlertEvent, args: RaiseArgs): Promise<vo
 
   await Promise.allSettled([
     ring(audience.bell, def.category, args),
+    emailOffice(event, args),
     def.urgency === 'INSTANT' ? reach(audience.reachable, event, args) : Promise.resolve(),
   ])
 }
@@ -150,6 +152,25 @@ async function ring(people: Recipient[], category: string, args: RaiseArgs): Pro
   }
 }
 
+/** The office hears about everything, at once, whoever else does. */
+async function emailOffice(event: AlertEvent, args: RaiseArgs): Promise<void> {
+  const url = args.link ? `${siteUrl()}${args.link}` : `${siteUrl()}/admin`
+  await queueMessage({
+    channel: 'EMAIL',
+    to: OFFICE_EMAIL,
+    template: `alert.${event}`,
+    entityType: 'AlertOffice',
+    entityId: `${event}:${args.metadata?.ref ?? args.title}`,
+    dedupe: true,
+    subject: args.title,
+    body: emailHtml({
+      heading: args.title,
+      lines: [args.body ?? 'Open the console for the detail.'],
+      cta: { label: 'Open in the console', url },
+    }),
+  })
+}
+
 // ---------------------------------------------------------------- channels
 
 async function reach(people: Recipient[], event: AlertEvent, args: RaiseArgs): Promise<void> {
@@ -159,7 +180,7 @@ async function reach(people: Recipient[], event: AlertEvent, args: RaiseArgs): P
     people.flatMap((person) => {
       const jobs: Promise<unknown>[] = []
 
-      if (person.alertEmail && person.email) {
+      if (person.alertEmail && person.email && person.email.toLowerCase() !== OFFICE_EMAIL) {
         jobs.push(
           queueMessage({
             channel: 'EMAIL',

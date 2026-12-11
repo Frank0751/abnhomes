@@ -16,6 +16,7 @@
  *     receipts and the audit trail behave identically.
  */
 
+import { OFFICE_EMAIL } from '@/lib/office'
 import { db, TX_OPTS } from '@/lib/db'
 import type { Actor } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
@@ -142,7 +143,7 @@ export async function createPurchaseApplication(input: CreatePurchaseInput) {
   // And wake the sales desk.
   await queueMessage({
     channel: 'EMAIL',
-    to: 'sales@abnhomes.example',
+    to: OFFICE_EMAIL,
     subject: `[Sales] New purchase application ${purchase.code} — ${unit.name}`,
     body: `${input.buyerName} (${input.buyerPhone}) applied to buy ${unit.name} at ${unit.property.name}. Review it in Operations → Property sales.`,
     template: 'purchase.application.staff',

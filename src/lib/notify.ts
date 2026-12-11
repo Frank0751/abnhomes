@@ -23,6 +23,7 @@ import { formatMinor } from '@/lib/core/money'
 import { normalisePhone } from '@/lib/core/phone'
 import { dispatchSms } from '@/lib/messaging'
 import { siteUrl } from '@/lib/site-url'
+import { OFFICE_EMAIL } from '@/lib/office'
 
 // ---------------------------------------------------------------------------
 // Configuration
@@ -216,7 +217,7 @@ export async function sendEmail(to: string, subject: string, html: string): Prom
   const response = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: channelConfig().email.from, to: [to], subject, html }),
+    body: JSON.stringify({ from: channelConfig().email.from, to: [to], reply_to: OFFICE_EMAIL, subject, html }),
   })
   if (!response.ok) {
     const text = await response.text().catch(() => '')
