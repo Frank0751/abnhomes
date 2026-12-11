@@ -28,6 +28,7 @@ import {
   StatusPill,
 } from '@/components/admin/ui'
 import { ArrowRight, TriangleAlert } from 'lucide-react'
+import { OccupancyDial, QuickActions } from '@/components/admin/dashboard'
 import { Button } from '@/components/ui/button'
 
 export default async function AdminOverview() {
@@ -98,8 +99,12 @@ export default async function AdminOverview() {
         description={`${formatDate(now)} — arrivals, collections and anything that needs a decision today.`}
       />
 
+      <QuickActions />
+
+      <OccupancyDial rate={occupancy.rate} sold={occupancy.nightsSold} available={occupancy.nightsAvailable} />
+
       {alerts.length > 0 && (
-        <div className="mb-8 rounded border border-amber-200 bg-amber-50/70">
+        <div className="mb-8 overflow-hidden rounded-xl border border-amber-300 bg-gradient-to-r from-amber-100 to-orange-50 shadow-sm">
           <ul className="divide-y divide-amber-200/70">
             {alerts.map((alert) => (
               <li key={alert.href + alert.text}>
