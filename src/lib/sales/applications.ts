@@ -8,6 +8,7 @@
  * thing with their RNT-… code, no account required.
  */
 
+import { OFFICE_EMAIL } from '@/lib/office'
 import { db, TX_OPTS } from '@/lib/db'
 import type { Actor } from '@/lib/rbac'
 import { logAudit } from '@/lib/audit'
@@ -120,7 +121,7 @@ export async function createTenancyApplication(input: CreateTenancyApplicationIn
   })
   await queueMessage({
     channel: 'EMAIL',
-    to: 'leasing@abnhomes.example',
+    to: OFFICE_EMAIL,
     subject: `[Leasing] New rental application ${application.code} — ${unit.name}`,
     body: `${input.applicantName} (${input.applicantPhone}) applied to rent ${unit.name}, moving in ${input.moveInDate.toISOString().slice(0, 10)} for ${input.leaseMonths} months. Review it in Operations → Applications.`,
     template: 'tenancy.application.staff',
