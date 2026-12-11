@@ -15,7 +15,7 @@ type Shot = {
 // penthouse, the studio and the apartments. Photos of anywhere else do not
 // belong on this page.
 const shots: Shot[] = [
-  { src: "/images/building/abn-apartments-tantra-hill.jpg", title: "ABN Apartments, 8 Asiko Street", category: "Exterior", span: "lg:col-span-2 lg:row-span-2" },
+  { src: "/images/building/abn-apartments-front.jpg", title: "ABN Apartments, 8 Asiko Street", category: "Exterior", span: "lg:col-span-2 lg:row-span-2" },
   { src: "/images/rooftop/rooftop-lounge.jpg", title: "Rooftop Lounge", category: "Exterior", span: "" },
   { src: "/images/rooftop/rooftop-bar.jpg", title: "Rooftop Bar", category: "Exterior", span: "" },
   { src: "/images/penthouse/penthouse-living-and-kitchen.jpg", title: "Penthouse Living and Kitchen", category: "Living", span: "" },
@@ -27,7 +27,6 @@ const shots: Shot[] = [
   { src: "/images/penthouse/penthouse-second-bedroom.jpg", title: "Penthouse Second Bedroom", category: "Bedroom", span: "" },
   { src: "/images/penthouse/penthouse-master-bedroom-balcony.jpg", title: "Master Bedroom Balcony", category: "Bedroom", span: "" },
   { src: "/images/penthouse/penthouse-second-washroom.jpg", title: "Penthouse Second Washroom", category: "Bath", span: "" },
-  { src: "/images/abn-real/abn-ig-11-hd.jpg", title: "ABN Apartments Exterior", category: "Exterior", span: "lg:col-span-2" },
   { src: "/images/penthouse/penthouse-visitors-washroom.jpg", title: "Visitors' Washroom", category: "Bath", span: "" },
   { src: "/images/abn-real/abn-ig-8-hd.jpg", title: "Chandelier Living Room", category: "Living", span: "" },
   { src: "/images/abn-real/abn-ig-6-hd.jpg", title: "Cozy Bedroom", category: "Bedroom", span: "" },

@@ -58,10 +58,8 @@ export const metadata: Metadata = {
     siteName: "ABN Homes",
     images: [
       {
-        url: "/images/abn-real/abn-ig-11-hd.jpg",
-        width: 1200,
-        height: 630,
-        alt: "ABN Apartments Tantra Hill at dusk",
+        url: "/images/building/abn-apartments-front.jpg",
+        alt: "ABN Apartments, 8 Asiko Street, Tantra Hill",
       },
     ],
     locale: "en_US",
@@ -73,7 +71,7 @@ export const metadata: Metadata = {
     title: "ABN Homes Company Limited | Luxury Real Estate in Accra, Ghana",
     description:
       "Discover thoughtfully designed luxury apartments and homes across Accra.",
-    images: ["/images/abn-real/abn-ig-11-hd.jpg"],
+    images: ["/images/building/abn-apartments-front.jpg"],
   },
   robots: {
     index: true,
@@ -115,7 +113,7 @@ const jsonLd = {
     "Luxury apartments and homes developer in Accra, Ghana. Part of ABN Group of Companies.",
   url: "https://abnhomesltd.com",
   logo: "https://abnhomesltd.com/images/logo/abn-homes-logo-real.png",
-  image: "https://abnhomesltd.com/images/abn-real/abn-ig-11-hd.jpg",
+  image: "https://abnhomesltd.com/images/building/abn-apartments-front.jpg",
   telephone: "+233541704048",
   email: "hello@abnhomesltd.com",
   address: {
