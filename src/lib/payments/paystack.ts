@@ -29,6 +29,20 @@ export function isSimulated(): boolean {
   return secretKey() === null
 }
 
+/**
+ * The pretend checkout is for a developer's own machine. On any deployed copy
+ * of the site it must not exist: it records real, confirmed payments for
+ * money that never moved.
+ */
+export function simulationAllowed(): boolean {
+  return isSimulated() && process.env.NODE_ENV !== 'production'
+}
+
+/** Whether a guest can pay online at all right now. */
+export function onlinePaymentsAvailable(): boolean {
+  return !isSimulated() || simulationAllowed()
+}
+
 type PaystackResponse<T> = {
   status: boolean
   message: string
@@ -159,6 +173,9 @@ export type VerifyResult = {
  */
 export async function verifyPayment(reference: string): Promise<VerifyResult> {
   if (isSimulated()) {
+    // Defence in depth: nothing is ever "verified" without a provider on a
+    // deployed site.
+    if (!simulationAllowed()) throw new Error('Paystack is not configured')
     return {
       status: 'success',
       amountMinor: 0,

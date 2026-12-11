@@ -14,10 +14,15 @@ import { recordPayment, reverseEntry } from '@/lib/core/ledger'
 import { shortCode } from '@/lib/core/ids'
 import { afterPaymentRecorded } from './after-payment'
 import { notifyRefundProcessed } from '@/lib/notify'
+import { chargeRate, toPesewas } from './charge-rate'
 import * as paystack from './paystack'
 import { raiseAlert } from '@/lib/alerts/dispatch'
 import { formatMinor } from '@/lib/core/money'
 import { siteUrl } from '@/lib/site-url'
+
+const NOT_OPEN = 'Online payment is not open yet. Call or WhatsApp 054 170 4048 and we will arrange it.'
+
+export const onlinePaymentsAvailable = paystack.onlinePaymentsAvailable
 
 export type SupportedChannel = {
   channel: PaymentChannel
@@ -117,6 +122,10 @@ export type PaymentIntent = {
   partyId: string
   amountMinor: number
   currency: Currency
+  /** Set when the amount was converted: what the provider was asked to take. */
+  chargedMinor?: number
+  chargedCurrency?: Currency
+  rate?: number
   channel: PaymentChannel
   reservationId?: string
   email?: string | null
@@ -154,6 +163,22 @@ export async function startPayment(args: StartPaymentArgs): Promise<StartPayment
     throw new Error('Cash is recorded directly by staff, not through the gateway.')
   }
 
+  if (!paystack.onlinePaymentsAvailable()) throw new Error(NOT_OPEN)
+
+  // The account is a Ghanaian one: it takes cedis. A dollar price is converted
+  // at the rate under Settings, and the books stay in dollars.
+  let converted: { chargedMinor: number; chargedCurrency: Currency; rate: number } | null = null
+  if (args.currency !== 'GHS') {
+    const rate = await chargeRate()
+    if (!rate) {
+      console.error('[payments] no exchange rate entered under Settings; online payment refused')
+      throw new Error(NOT_OPEN)
+    }
+    converted = { chargedMinor: toPesewas(args.amountMinor, rate), chargedCurrency: 'GHS', rate }
+  }
+  const chargeMinor = converted?.chargedMinor ?? args.amountMinor
+  const chargeCurrency: Currency = converted?.chargedCurrency ?? args.currency
+
   const reference = `ABN${Date.now().toString(36).toUpperCase()}${shortCode(4)}`
 
   const party = await db.party.findUniqueOrThrow({ where: { id: args.partyId } })
@@ -167,6 +192,7 @@ export async function startPayment(args: StartPaymentArgs): Promise<StartPayment
     channel: args.channel,
     reservationId: (args.metadata?.reservationId as string | undefined) ?? undefined,
     email,
+    ...(converted ?? {}),
   })
 
   const callbackUrl = args.callbackUrl ?? `${siteUrl()}/payments/callback?reference=${encodeURIComponent(reference)}`
@@ -188,8 +214,8 @@ export async function startPayment(args: StartPaymentArgs): Promise<StartPayment
   }
 
   const result = await paystack.initialisePayment({
-    amountMinor: args.amountMinor,
-    currency: args.currency,
+    amountMinor: chargeMinor,
+    currency: chargeCurrency,
     email,
     channel: args.channel,
     reference,
@@ -199,6 +225,7 @@ export async function startPayment(args: StartPaymentArgs): Promise<StartPayment
       ...args.metadata,
       propertyId: args.propertyId,
       partyId: args.partyId,
+      ...(converted ? { priceMinor: args.amountMinor, priceCurrency: args.currency, rate: converted.rate } : {}),
     },
   })
 
@@ -235,11 +262,26 @@ export async function settleFromProvider(args: {
     return { recorded: false, paymentId: existing.id, reason: 'Already recorded.' }
   }
 
+  // A converted charge is recorded in the currency the booking is priced in,
+  // so it settles that booking. Short payment counts only for what arrived.
+  let amountMinor = verified.amountMinor
+  let currency = verified.currency
+  let conversionNote: string | null = null
+  const intent = await loadIntent(args.reference)
+  if (intent?.chargedMinor && intent.rate && verified.currency === intent.chargedCurrency) {
+    currency = intent.currency
+    amountMinor =
+      verified.amountMinor >= intent.chargedMinor
+        ? intent.amountMinor
+        : Math.floor(verified.amountMinor / intent.rate)
+    conversionNote = `Charged ${formatMinor(verified.amountMinor, verified.currency)} at 1 USD = ${intent.rate} GHS`
+  }
+
   const { payment } = await recordPayment({
     propertyId: args.propertyId,
     partyId: args.partyId,
-    amountMinor: verified.amountMinor,
-    currency: verified.currency,
+    amountMinor,
+    currency,
     channel: paystack.channelFromPaystack(verified.channel, verified.payerPhone),
     receivedAt: verified.paidAt ?? new Date(),
     reference: args.reference,
@@ -247,7 +289,7 @@ export async function settleFromProvider(args: {
     payerName: verified.payerName,
     payerPhone: verified.payerPhone,
     status: 'CONFIRMED',
-    notes: args.notes ?? null,
+    notes: [args.notes, conversionNote].filter(Boolean).join(' · ') || null,
     idempotencyKey: `provider:${verified.providerRef}`,
   })
 
@@ -284,7 +326,15 @@ export async function refundPayment(args: {
 
   if (payment.providerRef && !payment.providerRef.startsWith('sim_')) {
     try {
-      await paystack.refundPayment(payment.providerRef, amountMinor, payment.currency)
+      // The provider holds cedis for a converted charge: refund the same
+      // share of what was taken, at the rate it was taken at.
+      const intent = payment.reference ? await loadIntent(payment.reference) : null
+      if (intent?.chargedMinor && intent.chargedCurrency) {
+        const share = Math.round((amountMinor / intent.amountMinor) * intent.chargedMinor)
+        await paystack.refundPayment(payment.providerRef, share, intent.chargedCurrency)
+      } else {
+        await paystack.refundPayment(payment.providerRef, amountMinor, payment.currency)
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       return { ok: false, error: `The gateway refused the refund: ${message}` }
