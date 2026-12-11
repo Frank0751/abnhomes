@@ -16,6 +16,8 @@ type Shot = {
 // belong on this page.
 const shots: Shot[] = [
   { src: "/images/building/abn-apartments-tantra-hill.jpg", title: "ABN Apartments, 8 Asiko Street", category: "Exterior", span: "lg:col-span-2 lg:row-span-2" },
+  { src: "/images/rooftop/rooftop-lounge.jpg", title: "Rooftop Lounge", category: "Exterior", span: "" },
+  { src: "/images/rooftop/rooftop-bar.jpg", title: "Rooftop Bar", category: "Exterior", span: "" },
   { src: "/images/penthouse/penthouse-living-and-kitchen.jpg", title: "Penthouse Living and Kitchen", category: "Living", span: "" },
   { src: "/images/penthouse/penthouse-master-bedroom.jpg", title: "Penthouse Master Bedroom", category: "Bedroom", span: "" },
   { src: "/images/penthouse/penthouse-kitchen.jpg", title: "Penthouse Kitchen", category: "Kitchen", span: "" },

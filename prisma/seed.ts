@@ -346,7 +346,7 @@ async function main() {
       description:
         'The open rooftop bar and BBQ terrace, shared by every guest in the building.',
       features: ['Open bar', 'BBQ grill', 'Seating', 'City views'],
-      images: ['/images/abn-real/abn-ig-11-hd.jpg'],
+      images: ['/images/rooftop/rooftop-lounge.jpg', '/images/rooftop/rooftop-bar.jpg'],
       published: false,
     },
     // --- Other ABN properties — real, but details still to come -------------
