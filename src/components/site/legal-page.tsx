@@ -27,7 +27,7 @@ export function LegalPage({
           <span className="mx-1.5">/</span>
           <span className="text-foreground">{title}</span>
         </nav>
-        <h1 className="font-serif text-4xl tracking-tight text-balance">{title}</h1>
+        <h1 className="title-shine-ink font-serif text-4xl tracking-tight text-balance">{title}</h1>
         <p className="mx-auto mt-3 max-w-2xl text-center text-[15px] leading-relaxed text-foreground/80">{intro}</p>
         <p className="mt-2 text-center text-xs text-muted-foreground">Last updated {updated}</p>
 

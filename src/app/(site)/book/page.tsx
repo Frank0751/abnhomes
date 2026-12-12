@@ -122,7 +122,7 @@ export default async function BookPage({
     <main className="pt-28 pb-24">
       <div className="mx-auto max-w-6xl px-5">
         <header className="mb-8 text-center">
-          <h1 className="font-serif text-4xl tracking-tight text-balance sm:text-5xl">Find your stay</h1>
+          <h1 className="title-shine-ink font-serif text-4xl tracking-tight text-balance sm:text-5xl">Find your stay</h1>
           <p className="mx-auto mt-3 max-w-xl text-muted-foreground text-balance">
             Live availability across our apartments in Accra. Book directly with the operator —
             pay when you arrive, with no platform fee in between.

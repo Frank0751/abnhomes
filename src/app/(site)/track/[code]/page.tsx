@@ -243,7 +243,7 @@ export default async function TrackPage({ params }: { params: Promise<{ code: st
     <main className="flex min-h-screen items-center justify-center bg-[#f5f7f5] px-5">
       <div className="w-full max-w-md rounded-2xl border border-black/8 bg-white p-8 text-center shadow-soft">
         <Search className="mx-auto mb-4 size-10 text-black/25" />
-        <h1 className="font-serif text-2xl text-[#16271f]">We could not find that code</h1>
+        <h1 className="title-shine-ink font-serif text-2xl">We could not find that code</h1>
         <p className="mt-2 text-sm text-[#5b6472]">
           Tracking codes look like <span className="font-mono text-[#16271f]">OWN-4K7X2M</span> for purchases or{' '}
           <span className="font-mono text-[#16271f]">RNT-9QW3TB</span> for rentals. Check the confirmation we sent you.
@@ -284,7 +284,7 @@ function TrackShell({
           <div className="p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <h1 className="font-serif text-2xl text-[#16271f]">{title}</h1>
+                <h1 className="title-shine-ink font-serif text-2xl">{title}</h1>
                 <p className="mt-1 text-sm text-[#5b6472]">{subtitle}</p>
               </div>
               <span

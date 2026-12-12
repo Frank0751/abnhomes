@@ -72,7 +72,7 @@ export default async function OwnDetailPage({ params }: { params: Promise<{ slug
             {home.propertyName}
             {home.neighbourhood ? ` · ${home.neighbourhood}, ${home.city}` : ''}
           </p>
-          <h1 className="mt-1 font-serif text-4xl text-white md:text-5xl">{home.name}</h1>
+          <h1 className="mt-1 title-shine font-serif text-4xl md:text-5xl">{home.name}</h1>
         </div>
       </section>
 

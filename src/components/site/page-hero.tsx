@@ -65,7 +65,7 @@ export function PageHero({
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.8, delay: 0.15 }}
         >
-          <h1 className="mx-auto max-w-4xl font-serif text-4xl leading-[1.05] tracking-[-0.02em] text-white md:text-5xl lg:text-7xl">
+          <h1 className="mx-auto max-w-4xl font-serif text-4xl leading-[1.05] tracking-[-0.02em] title-shine md:text-5xl lg:text-7xl">
             {resolvedTitle}
           </h1>
           {resolvedSubtitle && (
