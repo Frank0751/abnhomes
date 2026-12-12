@@ -436,6 +436,30 @@ html {
   animation: shimmer 3s linear infinite;
 }
 
+/* Page titles: the home wordmark's white-and-mint sheen. .title-shine is for
+   dark photo headers; .title-shine-ink is the deeper green for light pages,
+   where white would disappear. */
+.title-shine,
+.title-shine-ink {
+  background-image: linear-gradient(90deg, #5ce0b2 0%, #ffffff 25%, #5ce0b2 50%, #ffffff 75%, #5ce0b2 100%);
+  background-size: 200% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: shimmer 8s linear infinite;
+  padding-bottom: 0.08em; /* keeps descenders inside the painted area */
+}
+.title-shine-ink {
+  background-image: linear-gradient(90deg, #06684c 0%, #00a878 25%, #06684c 50%, #00a878 75%, #06684c 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .title-shine,
+  .title-shine-ink {
+    animation: none;
+  }
+}
+
 @keyframes letter-reveal {
   0% {
     opacity: 0;

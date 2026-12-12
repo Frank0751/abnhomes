@@ -201,7 +201,7 @@ export default async function StayPage({
                   <WishlistButton unitId={unit.id} initiallySaved={saved} />
                 </span>
               </div>
-              <h1 className="mt-2 font-serif text-3xl tracking-tight text-balance sm:text-4xl">
+              <h1 className="title-shine-ink mt-2 font-serif text-3xl tracking-tight text-balance sm:text-4xl">
                 {unit.name}
               </h1>
               <p className="mt-2 flex items-center justify-center gap-1.5 text-sm text-muted-foreground">
